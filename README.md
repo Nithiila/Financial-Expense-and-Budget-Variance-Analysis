@@ -1,6 +1,17 @@
 # Financial Expense and Budget Variance Analysis
 
-This project demonstrates how a finance team can compare monthly spending with approved budgets, identify the departments and expense categories driving variances, and review the transactions behind those differences. The repository currently contains the project plan and dependency list. The pipeline, dashboard, and reports are planned deliverables.
+This project demonstrates how a finance team can compare monthly spending with approved budgets, identify the departments and expense categories driving variances, and review the transactions behind those differences. The synthetic dataset generator is available. The rest of the pipeline, dashboard, and reports are planned deliverables.
+
+## Generate synthetic data
+
+From the repository root, install the dependencies and run the generator:
+
+```sh
+python -m pip install -r requirements.txt
+python -m scripts.generate_synthetic_data
+```
+
+The generator writes `transactions.csv` and `monthly_budgets.csv` to `data/raw/` and replaces those files on rerun. By default, seed 42 generates 2,400 transactions across 12 months starting January 2026, with 1% of amounts amplified for review. Use `--help` to see options for seed, date range, volume, unusual amount rate, and output directory.
 
 ## Scope
 
