@@ -13,6 +13,10 @@ python -m scripts.generate_synthetic_data
 
 The generator writes `transactions.csv` and `monthly_budgets.csv` to `data/raw/` and replaces those files on rerun. By default, seed 42 generates 2,400 transactions across 12 months starting January 2026, with 1% of amounts amplified for review. Use `--help` to see options for seed, date range, volume, unusual amount rate, and output directory.
 
+## Validate synthetic data
+
+Run `python -m scripts.validate_datasets` to write the [data quality summary](reports/validation/data_quality_summary.md). Use `--input-dir` for incoming CSVs and `--report` to choose a report path. The command exits with status 1 for errors. Warnings flag unusually high values for review and allow otherwise valid records through.
+
 ## Scope
 
 - Generate and validate synthetic transactions, monthly budgets, departments, expense categories, and vendors.
