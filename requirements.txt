@@ -5,6 +5,7 @@ pandas
 # Dashboard and charts
 streamlit
 plotly
+matplotlib
 
 # Excel exports
 openpyxl
