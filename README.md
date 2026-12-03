@@ -17,6 +17,10 @@ The generator writes `transactions.csv` and `monthly_budgets.csv` to `data/raw/`
 
 Run `python -m scripts.validate_datasets` to write the [data quality summary](reports/validation/data_quality_summary.md). Use `--input-dir` for incoming CSVs and `--report` to choose a report path. The command exits with status 1 for errors. Warnings flag unusually high values for review and allow otherwise valid records through.
 
+## Initialize SQLite
+
+Run `python -m scripts.initialize_database` to create the schema at `data/database/finance_analysis.db`. Set `FINANCE_DB_PATH` or pass `--db-path` for a different location. Initialization creates the tables and indexes. See the [data model](docs/data_model.md#sqlite-implementation) for table grain, keys, and loading order.
+
 ## Scope
 
 - Generate and validate synthetic transactions, monthly budgets, departments, expense categories, and vendors.
