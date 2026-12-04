@@ -21,6 +21,8 @@ Run `python -m scripts.validate_datasets` to write the [data quality summary](re
 
 Run `python -m scripts.initialize_database` to create the schema at `data/database/finance_analysis.db`. Set `FINANCE_DB_PATH` or pass `--db-path` for a different location. Initialization creates the tables and indexes. See the [data model](docs/data_model.md#sqlite-implementation) for table grain, keys, and loading order.
 
+Run `python -m scripts.load_database` to validate and load both synthetic CSVs, then reconcile the SQLite row counts. See the [SQL guide](docs/sql_documentation.md) for the analysis queries and how reruns work.
+
 ## Scope
 
 - Generate and validate synthetic transactions, monthly budgets, departments, expense categories, and vendors.
