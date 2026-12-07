@@ -5,6 +5,9 @@ Use validated records from the [data model](data_model.md). Calculate monetary m
 | Metric | Calculation |
 | --- | --- |
 | Actual spend | Sum of transaction amounts in the selected period and dimensions. A covered period or budgeted group with no transactions has zero actual spend. |
+| Transaction count | Number of validated transaction rows. An empty selection has zero transactions. |
+| Average transaction amount | Actual spend divided by transaction count. Unavailable for an empty selection. |
+| Median transaction amount | Middle amount after sorting, or the average of the two middle amounts for an even count. Unavailable for an empty selection. |
 | Variance amount | Actual spend minus budget for the same budgeted groups. Positive indicates overspending, negative indicates underspending, and zero indicates spending on budget. |
 | Variance percentage | `(actual spend - budget) / budget × 100` for the same budgeted groups when their total budget is positive. |
 | Budget utilization | `actual spend / budget × 100` for the same budgeted groups when their total budget is positive. Values above 100% indicate overspending. |
@@ -26,3 +29,9 @@ Use validated records from the [data model](data_model.md). Calculate monetary m
 - Under vendor or payment method filters, display spending and spending trends. Budget comparison metrics are unavailable because allocations have neither dimension.
 
 For example, two budgeted groups have actuals of 120 and 30 against budgets of 100 and 0. A third group has 20 in unbudgeted actuals. Total actual spend is 170. The budgeted groups contribute 150 in actuals and 100 in budget, giving a variance of 50, variance percentage of 50%, and utilization of 150%. If total prior-month actuals were 100, month-over-month change would be 70 in currency units and 70%.
+
+## Expense analytics API
+
+`src.analytics.expense_metrics` provides `expense_summary`, `expenses_by_department`, and `expenses_by_category`. Pass validated SQLite rows or mappings containing `amount_minor` and the requested grouping field. Totals use integer minor units. Average and median use Decimal minor units and can contain fractions. Grouped results contain the groups present in the input, ordered by code.
+
+`src.analytics.monthly_trends.monthly_spending` also requires `transaction_date`. Pass both `start_month` and `end_month` to define inclusive dataset coverage, including months with no rows after dimension filtering. Omit both to infer coverage from the first and last transaction months. Empty input without bounds returns an empty series. Compute trends across coverage before applying display-only date filters so the first displayed month can retain its prior-month comparison.
