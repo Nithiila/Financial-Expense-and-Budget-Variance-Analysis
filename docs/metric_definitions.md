@@ -35,3 +35,9 @@ For example, two budgeted groups have actuals of 120 and 30 against budgets of 1
 `src.analytics.expense_metrics` provides `expense_summary`, `expenses_by_department`, and `expenses_by_category`. Pass validated SQLite rows or mappings containing `amount_minor` and the requested grouping field. Totals use integer minor units. Average and median use Decimal minor units and can contain fractions. Grouped results contain the groups present in the input, ordered by code.
 
 `src.analytics.monthly_trends.monthly_spending` also requires `transaction_date`. Pass both `start_month` and `end_month` to define inclusive dataset coverage, including months with no rows after dimension filtering. Omit both to infer coverage from the first and last transaction months. Empty input without bounds returns an empty series. Compute trends across coverage before applying display-only date filters so the first displayed month can retain its prior-month comparison.
+
+## Budget analytics API
+
+Pass a SQLite connection to `src.analytics.budget_variance.budget_comparisons` to get one row per month, department, and category present in either actuals or budgets. Pass those rows to `rollup_budget_comparisons` with `month`, `department_id`, or `category_id` to summarize along that dimension.
+
+Each row reports total, budgeted, and unbudgeted actuals in minor units. A positive variance is over budget, a negative variance is under budget, and zero is on budget. A group with no allocation has status `unbudgeted`. Percentages use Decimal percentage points and are unavailable when the budget is zero or absent. Rollups recompute percentages and status from the summed budget and its corresponding actuals.
