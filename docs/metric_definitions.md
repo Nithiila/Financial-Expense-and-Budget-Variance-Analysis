@@ -13,6 +13,7 @@ Use validated records from the [data model](data_model.md). Calculate monetary m
 | Budget utilization | `actual spend / budget × 100` for the same budgeted groups when their total budget is positive. Values above 100% indicate overspending. |
 | Month-over-month change amount | Current month's actual spend minus the immediately preceding calendar month's actual spend, using the same dimension filters. |
 | Month-over-month change percentage | `(current actual spend - prior actual spend) / prior actual spend × 100` when prior actual spend is positive. |
+| Cumulative spending | Running sum of actual spend from the first month in the selected inclusive period through the current month. |
 
 ## Zero and missing values
 
@@ -35,6 +36,8 @@ For example, two budgeted groups have actuals of 120 and 30 against budgets of 1
 `src.analytics.expense_metrics` provides `expense_summary`, `expenses_by_department`, and `expenses_by_category`. Pass validated SQLite rows or mappings containing `amount_minor` and the requested grouping field. Totals use integer minor units. Average and median use Decimal minor units and can contain fractions. Grouped results contain the groups present in the input, ordered by code.
 
 `src.analytics.monthly_trends.monthly_spending` also requires `transaction_date`. Pass both `start_month` and `end_month` to define inclusive dataset coverage, including months with no rows after dimension filtering. Omit both to infer coverage from the first and last transaction months. Empty input without bounds returns an empty series. Compute trends across coverage before applying display-only date filters so the first displayed month can retain its prior-month comparison.
+
+`department_trends` and `category_trends` use the same coverage and return chart-ready rows sorted by group code and calendar month. Each series includes zero-spend months within coverage. Groups present only outside an explicitly selected range are omitted. Cumulative spending resets at the start of that range. The first month's change is unavailable because its preceding month is outside the selected range.
 
 ## Budget analytics API
 
