@@ -44,3 +44,9 @@ For example, two budgeted groups have actuals of 120 and 30 against budgets of 1
 Pass a SQLite connection to `src.analytics.budget_variance.budget_comparisons` to get one row per month, department, and category present in either actuals or budgets. Pass those rows to `rollup_budget_comparisons` with `month`, `department_id`, or `category_id` to summarize along that dimension.
 
 Each row reports total, budgeted, and unbudgeted actuals in minor units. A positive variance is over budget, a negative variance is under budget, and zero is on budget. A group with no allocation has status `unbudgeted`. Percentages use Decimal percentage points and are unavailable when the budget is zero or absent. Rollups recompute percentages and status from the summed budget and its corresponding actuals.
+
+## Transaction review indicators
+
+`src.analytics.outlier_review.flag_transactions` accepts validated transaction rows with amounts in integer minor units and returns flagged copies with `review_flag` and `review_reasons`. `ReviewRules` controls the minimum amount, required peer count, category and department median multipliers, and duplicate date window. The defaults require at least five other transactions in a category or department, an amount of at least 10,000 minor units, and an amount greater than eight times the peer median. The candidate transaction is excluded from its reference median.
+
+Duplicate-like records share department, category, vendor, payment method, exact amount, and a description compared after case and whitespace normalization. Records within two calendar days flag each other and name the matching transaction IDs. A row may carry multiple reasons. These indicators identify synthetic records for manual review and do not assert fraud or an actual duplicate payment.
