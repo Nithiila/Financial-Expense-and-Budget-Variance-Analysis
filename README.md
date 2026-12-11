@@ -23,6 +23,10 @@ Run `python -m scripts.initialize_database` to create the schema at `data/databa
 
 Run `python -m scripts.load_database` to validate and load both synthetic CSVs, then reconcile the SQLite row counts. See the [SQL guide](docs/sql_documentation.md) for the analysis queries and how reruns work.
 
+## Generate an Excel report
+
+Run `python -m scripts.generate_monthly_report 2026-06-01` after loading the database. The workbook is saved to `reports/exports/excel/` and contains an overview, department and category budget comparisons, monthly trends through the chosen month, and transactions flagged for manual review. Pass `--db-path` or `--output` to override the default paths.
+
 ## Scope
 
 - Generate and validate synthetic transactions, monthly budgets, departments, expense categories, and vendors.
