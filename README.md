@@ -29,6 +29,10 @@ Run `python -m scripts.generate_monthly_report 2026-06-01` after loading the dat
 
 Run `python -m scripts.generate_report_figures` to save five Matplotlib charts under `reports/figures/`. Use `--db-path` for another initialized database and `--output-dir` for another figure directory.
 
+## Launch the dashboard
+
+After generating and loading synthetic records, run `streamlit run app/streamlit_app.py`. Use the sidebar to choose a view, month range, departments, and categories. The app reads the database path from `FINANCE_DB_PATH` or the project default.
+
 ## Scope
 
 - Generate and validate synthetic transactions, monthly budgets, departments, expense categories, and vendors.

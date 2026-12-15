@@ -1,0 +1,100 @@
+"""Streamlit entry point for synthetic expense and budget analysis."""
+
+import sqlite3
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import pandas as pd
+import streamlit as st
+
+from app.config import APP_TITLE, NAVIGATION
+from app.components.sidebar_filters import render_sidebar
+from app.services.analytics_service import dashboard_metrics
+from app.services.data_service import load_dashboard_data
+
+
+def amount(value):
+    return "N/A" if value is None else f"{value / 100:,.2f}"
+
+
+def comparison_table(rows, label):
+    return pd.DataFrame([
+        {
+            label: row[label],
+            "Actual": amount(row["actual_spend_minor"]),
+            "Budget": amount(row["budget_amount_minor"]),
+            "Variance": amount(row["variance_minor"]),
+            "Status": row["status"],
+        }
+        for row in rows
+    ])
+
+
+def main():
+    st.set_page_config(page_title=APP_TITLE, page_icon="📊", layout="wide")
+    st.title(APP_TITLE)
+    st.caption("Synthetic financial data")
+
+    with st.spinner("Loading expense data"):
+        try:
+            transactions, comparisons = load_dashboard_data()
+        except (OSError, sqlite3.Error) as error:
+            st.error(f"Could not open the SQLite database. Run the data load pipeline first. ({error})")
+            st.stop()
+    if not transactions and not comparisons:
+        st.info("The database has no expense or budget records. Generate and load the synthetic data first.")
+        st.stop()
+
+    section = st.sidebar.radio("View", NAVIGATION)
+    filters = render_sidebar(transactions, comparisons)
+    data = dashboard_metrics(transactions, comparisons, filters)
+
+    if section == "Overview":
+        st.header("Overview")
+        columns = st.columns(4)
+        columns[0].metric("Total expense", amount(data["summary"]["actual_spend_minor"]))
+        columns[1].metric("Transactions", f'{data["summary"]["transaction_count"]:,}')
+        columns[2].metric("Budgeted variance", amount(data["variance_minor"]))
+        columns[3].metric("Unbudgeted expense", amount(data["unbudgeted_actual_minor"]))
+        if not data["transactions"]:
+            st.info("No transactions match these filters.")
+        if data["budget_amount_minor"] is None:
+            st.info("No budget allocations match these filters.")
+
+    elif section == "Monthly trends":
+        st.header("Monthly trends")
+        chart = pd.DataFrame([
+            {"Month": row["month"][:7], "Actual expense": row["actual_spend_minor"] / 100}
+            for row in data["trend"]
+        ]).set_index("Month")
+        st.line_chart(chart)
+        st.dataframe(chart, width="stretch")
+        if not data["transactions"]:
+            st.info("No transactions match these filters. Covered months show zero expense.")
+
+    elif section == "Budget analysis":
+        st.header("Budget analysis")
+        if not data["comparisons"]:
+            st.info("No budget or spending groups match these filters.")
+        else:
+            st.subheader("Departments")
+            st.dataframe(comparison_table(data["departments"], "department_id"), width="stretch")
+            st.subheader("Categories")
+            st.dataframe(comparison_table(data["categories"], "category_id"), width="stretch")
+
+    else:
+        st.header("Transactions")
+        if not data["transactions"]:
+            st.info("No transactions match these filters.")
+        else:
+            frame = pd.DataFrame(data["transactions"])
+            frame["amount"] = frame.pop("amount_minor") / 100
+            st.dataframe(frame, width="stretch", hide_index=True)
+
+
+if __name__ == "__main__":
+    main()
