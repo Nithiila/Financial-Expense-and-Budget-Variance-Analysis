@@ -27,5 +27,33 @@ class DashboardFilterTests(TestCase):
         result = dashboard_metrics(transactions, comparisons, selected)
         self.assertEqual(result["summary"]["actual_spend_minor"], 200)
         self.assertEqual(result["variance_minor"], 100)
+        self.assertEqual(result["budget_amount_minor"], 100)
+        self.assertEqual(result["utilization_pct"], 200)
+        self.assertEqual(result["over_budget_groups"], 1)
+        self.assertEqual(result["over_budget_minor"], 100)
+        self.assertEqual(result["under_budget_groups"], 0)
+        self.assertEqual(result["under_budget_minor"], 0)
+        self.assertEqual(result["department_spending"][0]["actual_spend_minor"], 200)
         self.assertEqual(result["unbudgeted_actual_minor"], 0)
         self.assertEqual([row["actual_spend_minor"] for row in result["trend"]], [200])
+
+    def test_under_budget_and_missing_budget(self):
+        transactions = [
+            {"transaction_date": "2026-01-02", "department_id": "OPS", "category_id": "TRAVEL", "amount_minor": 50},
+            {"transaction_date": "2026-01-03", "department_id": "FIN", "category_id": "TRAVEL", "amount_minor": 25},
+        ]
+        comparisons = [
+            {"month": "2026-01-01", "department_id": "OPS", "category_id": "TRAVEL",
+             "actual_spend_minor": 50, "budgeted_actual_minor": 50,
+             "budget_amount_minor": 100, "variance_minor": -50},
+            {"month": "2026-01-01", "department_id": "FIN", "category_id": "TRAVEL",
+             "actual_spend_minor": 25, "budgeted_actual_minor": 0,
+             "budget_amount_minor": None, "variance_minor": None},
+        ]
+        selected = DashboardFilters("2026-01-01", "2026-01-01", ("OPS", "FIN"), ("TRAVEL",))
+        result = dashboard_metrics(transactions, comparisons, selected)
+        self.assertEqual(result["summary"]["actual_spend_minor"], 75)
+        self.assertEqual(result["under_budget_groups"], 1)
+        self.assertEqual(result["under_budget_minor"], 50)
+        self.assertEqual(result["unbudgeted_actual_minor"], 25)
+        self.assertEqual(result["utilization_pct"], 50)

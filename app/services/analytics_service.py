@@ -1,7 +1,9 @@
 """Calculate selected dashboard metrics from the shared filters."""
 
+from decimal import Decimal
+
 from src.analytics.budget_variance import rollup_budget_comparisons
-from src.analytics.expense_metrics import expense_summary
+from src.analytics.expense_metrics import expense_summary, expenses_by_department
 from src.analytics.monthly_trends import monthly_spending
 
 from .filter_service import filter_comparisons, filter_transactions
@@ -22,6 +24,15 @@ def dashboard_metrics(transactions, comparisons, filters):
     ]
     budgeted_actual = sum(row["budgeted_actual_minor"] for row in selected_comparisons)
     budget = sum(budget_values) if budget_values else None
+    variance = budgeted_actual - budget if budget is not None else None
+    over_budget = [
+        row for row in selected_comparisons
+        if row["variance_minor"] is not None and row["variance_minor"] > 0
+    ]
+    under_budget = [
+        row for row in selected_comparisons
+        if row["variance_minor"] is not None and row["variance_minor"] < 0
+    ]
     return {
         "transactions": selected_transactions,
         "comparisons": selected_comparisons,
@@ -30,7 +41,13 @@ def dashboard_metrics(transactions, comparisons, filters):
         "budget_amount_minor": budget,
         "budgeted_actual_minor": budgeted_actual,
         "unbudgeted_actual_minor": summary["actual_spend_minor"] - budgeted_actual,
-        "variance_minor": budgeted_actual - budget if budget is not None else None,
+        "variance_minor": variance,
+        "utilization_pct": Decimal(budgeted_actual * 100) / budget if budget else None,
+        "over_budget_groups": len(over_budget),
+        "over_budget_minor": sum(row["variance_minor"] for row in over_budget),
+        "under_budget_groups": len(under_budget),
+        "under_budget_minor": -sum(row["variance_minor"] for row in under_budget),
+        "department_spending": expenses_by_department(selected_transactions),
         "departments": rollup_budget_comparisons(selected_comparisons, "department_id"),
         "categories": rollup_budget_comparisons(selected_comparisons, "category_id"),
     }

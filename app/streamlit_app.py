@@ -21,6 +21,10 @@ def amount(value):
     return "N/A" if value is None else f"{value / 100:,.2f}"
 
 
+def percent(value):
+    return "N/A" if value is None else f"{value:.1f}%"
+
+
 def comparison_table(rows, label):
     return pd.DataFrame([
         {
@@ -55,15 +59,48 @@ def main():
 
     if section == "Overview":
         st.header("Overview")
+        st.caption("Amounts in reporting currency. Variance equals budgeted actual minus budget.")
         columns = st.columns(4)
         columns[0].metric("Total expense", amount(data["summary"]["actual_spend_minor"]))
-        columns[1].metric("Transactions", f'{data["summary"]["transaction_count"]:,}')
+        columns[1].metric("Budget", amount(data["budget_amount_minor"]))
         columns[2].metric("Budgeted variance", amount(data["variance_minor"]))
-        columns[3].metric("Unbudgeted expense", amount(data["unbudgeted_actual_minor"]))
+        columns[3].metric("Budget utilization", percent(data["utilization_pct"]))
+
+        st.subheader("Budget position")
+        st.caption("Group counts use one month, department, and category combination.")
+        position = st.columns(4)
+        position[0].metric("Over budget groups", data["over_budget_groups"])
+        position[1].metric("Overspend", amount(data["over_budget_minor"]))
+        position[2].metric("Under budget groups", data["under_budget_groups"])
+        position[3].metric("Underspend", amount(data["under_budget_minor"]))
+
+        if data["unbudgeted_actual_minor"]:
+            st.info(f'Unbudgeted expense: {amount(data["unbudgeted_actual_minor"])} in reporting currency.')
         if not data["transactions"]:
             st.info("No transactions match these filters.")
         if data["budget_amount_minor"] is None:
             st.info("No budget allocations match these filters.")
+
+        trend_column, department_column = st.columns(2)
+        with trend_column:
+            st.subheader("Monthly expense trend")
+            st.caption("Actual expense in reporting currency, including zero-spend months.")
+            trend_frame = pd.DataFrame([
+                {"Month": row["month"][:7], "Actual expense": row["actual_spend_minor"] / 100}
+                for row in data["trend"]
+            ]).set_index("Month")
+            st.line_chart(trend_frame)
+        with department_column:
+            st.subheader("Department spending")
+            st.caption("Actual expense in reporting currency for the selected filters.")
+            if data["department_spending"]:
+                department_frame = pd.DataFrame([
+                    {"Department": row["department_id"], "Actual expense": row["actual_spend_minor"] / 100}
+                    for row in data["department_spending"]
+                ]).set_index("Department").sort_values("Actual expense", ascending=False)
+                st.bar_chart(department_frame, horizontal=True)
+            else:
+                st.info("No department spending matches these filters.")
 
     elif section == "Monthly trends":
         st.header("Monthly trends")
