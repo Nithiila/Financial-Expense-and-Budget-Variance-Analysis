@@ -51,3 +51,28 @@ def dashboard_metrics(transactions, comparisons, filters):
         "departments": rollup_budget_comparisons(selected_comparisons, "department_id"),
         "categories": rollup_budget_comparisons(selected_comparisons, "category_id"),
     }
+
+
+def ranked_comparisons(rows, dimension):
+    """Add descending spending and variance ranks to budget rollups."""
+    if dimension not in ("department_id", "category_id"):
+        raise ValueError("Expected department_id or category_id.")
+    spending_order = sorted(rows, key=lambda row: (-row["actual_spend_minor"], row[dimension]))
+    variance_order = sorted(
+        (row for row in rows if row["variance_minor"] is not None),
+        key=lambda row: (-row["variance_minor"], row[dimension]),
+    )
+    spending_ranks = {
+        row[dimension]: rank for rank, row in enumerate(spending_order, start=1)
+    }
+    variance_ranks = {
+        row[dimension]: rank for rank, row in enumerate(variance_order, start=1)
+    }
+    return [
+        {
+            **row,
+            "spending_rank": spending_ranks[row[dimension]],
+            "variance_rank": variance_ranks.get(row[dimension]),
+        }
+        for row in spending_order
+    ]

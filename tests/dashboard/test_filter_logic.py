@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from app.services.analytics_service import dashboard_metrics
+from app.services.analytics_service import dashboard_metrics, ranked_comparisons
 from app.services.filter_service import DashboardFilters, available_filters
 
 
@@ -57,3 +57,15 @@ class DashboardFilterTests(TestCase):
         self.assertEqual(result["under_budget_minor"], 50)
         self.assertEqual(result["unbudgeted_actual_minor"], 25)
         self.assertEqual(result["utilization_pct"], 50)
+
+    def test_ranked_comparisons_keep_unbudgeted_rows(self):
+        rows = [
+            {"department_id": "OPS", "actual_spend_minor": 300, "variance_minor": -20},
+            {"department_id": "FIN", "actual_spend_minor": 500, "variance_minor": 100},
+            {"department_id": "MKT", "actual_spend_minor": 400, "variance_minor": None},
+        ]
+        ranked = ranked_comparisons(rows, "department_id")
+        self.assertEqual(
+            [(row["department_id"], row["spending_rank"], row["variance_rank"]) for row in ranked],
+            [("FIN", 1, 1), ("MKT", 2, None), ("OPS", 3, 2)],
+        )

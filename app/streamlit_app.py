@@ -13,7 +13,7 @@ import streamlit as st
 
 from app.config import APP_TITLE, NAVIGATION
 from app.components.sidebar_filters import render_sidebar
-from app.services.analytics_service import dashboard_metrics
+from app.services.analytics_service import dashboard_metrics, ranked_comparisons
 from app.services.data_service import load_dashboard_data
 
 
@@ -36,6 +36,88 @@ def comparison_table(rows, label):
         }
         for row in rows
     ])
+
+
+def render_dimension_analysis(rows, dimension, title):
+    st.header(title)
+    st.caption(
+        "Amounts in reporting currency. Variance equals budgeted actual minus budget. "
+        "Utilization compares budgeted actual with budget."
+    )
+    if not rows:
+        st.info("No spending or budget groups match these filters.")
+        return
+
+    ranked = ranked_comparisons(rows, dimension)
+    over_budget = [row for row in ranked if row["status"] == "over budget"]
+    if over_budget:
+        names = ", ".join(
+            f'{row[dimension]} ({amount(row["variance_minor"])})'
+            for row in sorted(over_budget, key=lambda row: -row["variance_minor"])
+        )
+        st.warning(f"Over budget · {len(over_budget)} {title.lower()} group(s): {names}")
+    else:
+        st.info("No over-budget groups match these filters.")
+
+    spend_chart, variance_chart = st.columns(2)
+    with spend_chart:
+        st.subheader("Spending rank")
+        spend_frame = pd.DataFrame([
+            {dimension: row[dimension], "Actual expense": row["actual_spend_minor"] / 100}
+            for row in ranked
+        ]).set_index(dimension)
+        st.bar_chart(spend_frame, horizontal=True)
+    with variance_chart:
+        st.subheader("Variance rank")
+        st.caption("Positive values indicate overspending. Unbudgeted groups have no variance.")
+        budgeted = sorted(
+            (row for row in ranked if row["variance_minor"] is not None),
+            key=lambda row: -row["variance_minor"],
+        )
+        if budgeted:
+            variance_frame = pd.DataFrame([
+                {dimension: row[dimension], "Variance": row["variance_minor"] / 100}
+                for row in budgeted
+            ]).set_index(dimension)
+            st.bar_chart(variance_frame, horizontal=True)
+        else:
+            st.info("No budget allocations match these filters.")
+
+    st.subheader("Budget comparison")
+    table = pd.DataFrame([
+        {
+            dimension.replace("_id", "").title(): row[dimension],
+            "Spending rank": row["spending_rank"],
+            "Variance rank": row["variance_rank"],
+            "Actual expense": row["actual_spend_minor"] / 100,
+            "Budgeted actual": row["budgeted_actual_minor"] / 100,
+            "Unbudgeted actual": row["unbudgeted_actual_minor"] / 100,
+            "Budget": row["budget_amount_minor"] / 100 if row["budget_amount_minor"] is not None else None,
+            "Variance": row["variance_minor"] / 100 if row["variance_minor"] is not None else None,
+            "Variance %": float(row["variance_pct"]) if row["variance_pct"] is not None else None,
+            "Utilization %": float(row["utilization_pct"]) if row["utilization_pct"] is not None else None,
+            "Status": row["status"],
+        }
+        for row in ranked
+    ])
+    highlighted = table.style.map(
+        lambda status: "background-color: #FCE8E6; color: #7A2220"
+        if status == "over budget" else "",
+        subset=["Status"],
+    )
+    st.dataframe(
+        highlighted,
+        width="stretch",
+        hide_index=True,
+        column_config={
+            column: st.column_config.NumberColumn(format="%.2f")
+            for column in ("Actual expense", "Budgeted actual", "Unbudgeted actual", "Budget", "Variance")
+        }
+        | {
+            column: st.column_config.NumberColumn(format="%.1f%%")
+            for column in ("Variance %", "Utilization %")
+        },
+    )
 
 
 def main():
@@ -112,6 +194,12 @@ def main():
         st.dataframe(chart, width="stretch")
         if not data["transactions"]:
             st.info("No transactions match these filters. Covered months show zero expense.")
+
+    elif section == "Department analysis":
+        render_dimension_analysis(data["departments"], "department_id", "Department analysis")
+
+    elif section == "Category analysis":
+        render_dimension_analysis(data["categories"], "category_id", "Category analysis")
 
     elif section == "Budget analysis":
         st.header("Budget analysis")
