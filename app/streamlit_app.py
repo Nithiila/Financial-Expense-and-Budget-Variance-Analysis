@@ -12,6 +12,7 @@ import pandas as pd
 import streamlit as st
 
 from app.config import APP_TITLE, NAVIGATION
+from app.components.data_tables import render_transaction_review
 from app.components.sidebar_filters import render_sidebar
 from app.services.analytics_service import dashboard_metrics, ranked_comparisons
 from app.services.data_service import load_dashboard_data
@@ -212,13 +213,7 @@ def main():
             st.dataframe(comparison_table(data["categories"], "category_id"), width="stretch")
 
     else:
-        st.header("Transactions")
-        if not data["transactions"]:
-            st.info("No transactions match these filters.")
-        else:
-            frame = pd.DataFrame(data["transactions"])
-            frame["amount"] = frame.pop("amount_minor") / 100
-            st.dataframe(frame, width="stretch", hide_index=True)
+        render_transaction_review(transactions, data["transactions"], filters)
 
 
 if __name__ == "__main__":

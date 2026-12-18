@@ -33,6 +33,8 @@ Run `python -m scripts.generate_report_figures` to save five Matplotlib charts u
 
 After generating and loading synthetic records, run `streamlit run app/streamlit_app.py`. Use the sidebar to choose a view, month range, departments, and categories. The app reads the database path from `FINANCE_DB_PATH` or the project default.
 
+The Transactions view adds date, vendor, review status, search, and sort controls. Its CSV and Excel downloads contain the visible filtered rows, including review reasons. It also offers the existing full-month Excel report for a selected month.
+
 ## Scope
 
 - Generate and validate synthetic transactions, monthly budgets, departments, expense categories, and vendors.
