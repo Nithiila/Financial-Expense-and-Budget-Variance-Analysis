@@ -17,3 +17,7 @@ All amounts below use exact integer minor units for comparison. The generated `d
 The June dashboard check selected all departments and categories for June 2026. Excel values came from `reports/exports/excel/expense_report_2026-06.xlsx`. The integration fixture independently verifies repeatable loading, a missing February, a zero-budget category, an empty April filter result, and cross-output values.
 
 Scope limit: these results describe the local synthetic dataset and its current generated artifacts. Re-run reconciliation after regenerating data or changing the database or workbook.
+
+## Final end-to-end run
+
+The default generator was rerun, followed by validation, SQLite loading, the June 2026 workbook, and all five report figures. Validation accepted all 2,400 transactions and 191 budgets, with no errors and 19 transaction warnings. The CSV and SQLite transaction totals both equal 87,965,972 minor units. The June dashboard and workbook both show actual spend of $88,502.54, budget of $61,564.57, and variance of $26,937.97. The June review returned 211 transactions; both filtered CSV and Excel downloads contained 211 rows. The in-memory monthly workbook matched the saved workbook's actual spend.
