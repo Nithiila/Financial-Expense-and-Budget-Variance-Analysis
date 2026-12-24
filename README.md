@@ -18,6 +18,8 @@ python -m scripts.generate_monthly_report 2026-06-01
 python -m streamlit run app/streamlit_app.py
 ```
 
+For the full generation-to-report workflow in one command, run `python -m scripts.run_full_pipeline`. It generates data, validates it, loads SQLite, and creates the June 2026 workbook and five charts. Use `--help` for the report month and path options; launch Streamlit separately afterward.
+
 The generated CSVs, database, workbooks, and figures are local artifacts excluded from version control. Run the commands from the repository root so module imports and default paths resolve correctly. See the [workflow](docs/pipeline_workflow.md) for individual steps and [troubleshooting](docs/troubleshooting.md) for common startup issues.
 
 ## Generate synthetic data

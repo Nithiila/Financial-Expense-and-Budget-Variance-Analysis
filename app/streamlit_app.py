@@ -202,6 +202,27 @@ def main():
     elif section == "Category analysis":
         render_dimension_analysis(data["categories"], "category_id", "Category analysis")
 
+    elif section == "Vendor analysis":
+        st.header("Vendor analysis")
+        st.caption("Actual expense by vendor for the selected months, departments, and categories. Amounts use the reporting currency.")
+        if not data["vendor_spending"]:
+            st.info("No vendor spending matches these filters.")
+        else:
+            vendors = sorted(data["vendor_spending"], key=lambda row: (-row["actual_spend_minor"], row["vendor_id"]))
+            vendor_frame = pd.DataFrame([
+                {
+                    "Vendor": row["vendor_id"],
+                    "Transactions": row["transaction_count"],
+                    "Actual expense": row["actual_spend_minor"] / 100,
+                }
+                for row in vendors
+            ])
+            st.bar_chart(vendor_frame.set_index("Vendor")[["Actual expense"]], horizontal=True)
+            st.dataframe(
+                vendor_frame, width="stretch", hide_index=True,
+                column_config={"Actual expense": st.column_config.NumberColumn(format="%.2f")},
+            )
+
     elif section == "Budget analysis":
         st.header("Budget analysis")
         if not data["comparisons"]:

@@ -11,8 +11,9 @@ The project is a local demonstration of synthetic expense and budget analysis. T
 | Load SQLite and reconcile source totals | Complete: 2,400 rows and $879,659.72 match CSV |
 | Generate June Excel workbook | Complete: `reports/exports/excel/expense_report_2026-06.xlsx` |
 | Generate five static charts | Complete: under `reports/figures/` |
-| Run automated tests | Complete: 25 tests and 8 subtests passed |
-| Verify Streamlit pages and shared filters | Complete: all six views rendered without app exceptions; June and empty selections checked |
+| Run automated tests | Complete: 28 tests and 8 subtests passed |
+| Verify Streamlit pages and shared filters | Complete: all seven views rendered without app exceptions; June and empty selections checked |
+| Run the full batch workflow in one command | Complete: generator, validation, SQLite load, Excel report, and charts |
 | Launch Streamlit server | Complete: local health endpoint returned HTTP 200 |
 | Verify transaction and monthly report exports | Complete: June CSV and Excel transaction downloads each had 211 rows; monthly workbook matched saved values |
 | Reconcile dashboard and report metrics | Complete: June actual $88,502.54, budget $61,564.57, variance $26,937.97 match |

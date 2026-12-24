@@ -7,9 +7,9 @@ from app.services.filter_service import DashboardFilters, available_filters
 class DashboardFilterTests(TestCase):
     def test_filters_reconcile_budgeted_and_unbudgeted_actuals(self):
         transactions = [
-            {"transaction_date": "2026-01-02", "department_id": "OPS", "category_id": "TRAVEL", "amount_minor": 100},
-            {"transaction_date": "2026-02-02", "department_id": "OPS", "category_id": "TRAVEL", "amount_minor": 200},
-            {"transaction_date": "2026-02-03", "department_id": "FIN", "category_id": "TRAVEL", "amount_minor": 300},
+            {"transaction_date": "2026-01-02", "department_id": "OPS", "category_id": "TRAVEL", "vendor_id": "V001", "amount_minor": 100},
+            {"transaction_date": "2026-02-02", "department_id": "OPS", "category_id": "TRAVEL", "vendor_id": "V001", "amount_minor": 200},
+            {"transaction_date": "2026-02-03", "department_id": "FIN", "category_id": "TRAVEL", "vendor_id": "V002", "amount_minor": 300},
         ]
         comparisons = [
             {"month": "2026-01-01", "department_id": "OPS", "category_id": "TRAVEL",
@@ -39,8 +39,8 @@ class DashboardFilterTests(TestCase):
 
     def test_under_budget_and_missing_budget(self):
         transactions = [
-            {"transaction_date": "2026-01-02", "department_id": "OPS", "category_id": "TRAVEL", "amount_minor": 50},
-            {"transaction_date": "2026-01-03", "department_id": "FIN", "category_id": "TRAVEL", "amount_minor": 25},
+            {"transaction_date": "2026-01-02", "department_id": "OPS", "category_id": "TRAVEL", "vendor_id": "V001", "amount_minor": 50},
+            {"transaction_date": "2026-01-03", "department_id": "FIN", "category_id": "TRAVEL", "vendor_id": "V002", "amount_minor": 25},
         ]
         comparisons = [
             {"month": "2026-01-01", "department_id": "OPS", "category_id": "TRAVEL",

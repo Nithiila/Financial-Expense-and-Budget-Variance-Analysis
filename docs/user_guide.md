@@ -8,6 +8,7 @@ Generate and load the synthetic data using the [README](../README.md), then run 
 | Monthly trends | Actual spending by month, including zero-spend months in the selected range |
 | Department analysis | Spending and variance ranks, charts, and detailed comparisons |
 | Category analysis | The same analysis by expense category |
+| Vendor analysis | Actual expense and transaction counts by vendor for the shared filters |
 | Budget analysis | Department and category budget comparison tables |
 | Transactions | Searchable transaction review, reasons for flags, and downloads |
 

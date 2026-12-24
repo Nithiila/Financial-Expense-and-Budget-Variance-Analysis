@@ -2,6 +2,8 @@
 
 Run commands from the repository root after installing `requirements.txt`.
 
+Run `python -m scripts.run_full_pipeline` to execute all batch steps below in order. It stops if validation or another stage fails. The default workbook month is June 2026; `--report-month YYYY-MM-01` and path options are available through `--help`. Start the dashboard separately after the batch run.
+
 | Step | Command | Output |
 | --- | --- | --- |
 | Generate | `python -m scripts.generate_synthetic_data` | Synthetic CSVs in `data/raw/` |

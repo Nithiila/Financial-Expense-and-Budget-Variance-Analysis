@@ -6,6 +6,7 @@ NAVIGATION = (
     "Monthly trends",
     "Department analysis",
     "Category analysis",
+    "Vendor analysis",
     "Budget analysis",
     "Transactions",
 )

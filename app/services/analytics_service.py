@@ -5,6 +5,7 @@ from decimal import Decimal
 from src.analytics.budget_variance import rollup_budget_comparisons
 from src.analytics.expense_metrics import expense_summary, expenses_by_department
 from src.analytics.monthly_trends import monthly_spending
+from src.analytics.vendor_analysis import expenses_by_vendor
 
 from .filter_service import filter_comparisons, filter_transactions
 
@@ -48,6 +49,7 @@ def dashboard_metrics(transactions, comparisons, filters):
         "under_budget_groups": len(under_budget),
         "under_budget_minor": -sum(row["variance_minor"] for row in under_budget),
         "department_spending": expenses_by_department(selected_transactions),
+        "vendor_spending": expenses_by_vendor(selected_transactions),
         "departments": rollup_budget_comparisons(selected_comparisons, "department_id"),
         "categories": rollup_budget_comparisons(selected_comparisons, "category_id"),
     }
