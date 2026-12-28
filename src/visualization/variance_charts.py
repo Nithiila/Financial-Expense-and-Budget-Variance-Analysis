@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from matplotlib import pyplot as plt
+from matplotlib.patches import Patch
 
 from .chart_style import ACTUAL, BUDGET, OVER, UNDER, finish_figure, money_axis
 
@@ -51,4 +52,8 @@ def variance_ranking_chart(rows, dimension, path, limit=10):
     axis.set_title("Variance ranking (actual minus budget)", loc="left", fontweight="bold")
     money_axis(axis)
     axis.axvline(0, color="#374151", linewidth=0.8)
+    axis.legend(
+        handles=[Patch(color=OVER, label="Over budget"), Patch(color=UNDER, label="Under budget")],
+        frameon=False,
+    )
     return finish_figure(figure, Path(path))
