@@ -16,6 +16,7 @@ The project is a local demonstration of synthetic expense and budget analysis. T
 | Run the full batch workflow in one command | Complete: generator, validation, SQLite load, Excel report, and charts |
 | Launch Streamlit server | Complete: local health endpoint returned HTTP 200 |
 | Verify transaction and monthly report exports | Complete: June CSV and Excel transaction downloads each had 211 rows; monthly workbook matched saved values |
+| Click dashboard downloads in a browser | Complete: Chrome downloaded filtered CSV, filtered Excel, and the monthly Excel report |
 | Reconcile dashboard and report metrics | Complete: June actual $88,502.54, budget $61,564.57, variance $26,937.97 match |
 
 ## Demonstration path
@@ -24,4 +25,4 @@ Follow the [README](../README.md) quick start, then use the [dashboard guide](us
 
 ## Remaining limits
 
-The figures describe generated records only. The UI was exercised through Streamlit's app test runner and a server health check; visual browser layout and download clicks were not verified manually. The local database and exports are generated artifacts ignored by Git and must be recreated on a fresh checkout. Review flags require human interpretation.
+The figures describe generated records only. The UI was exercised through Streamlit's app test runner and a headless Chrome session that clicked all three download controls; visual layout has not been manually reviewed. The local database and exports are generated artifacts ignored by Git and must be recreated on a fresh checkout. Review flags require human interpretation.
