@@ -2,7 +2,7 @@
 
 | Symptom | Action |
 | --- | --- |
-| `No module named ...` | Activate the intended Python environment and run `python -m pip install -r requirements.txt` from the repository root. |
+| `No module named ...` | Activate a Python 3.12 environment and run `python -m pip install -r requirements-lock.txt` from the repository root. |
 | Dashboard cannot open SQLite | Generate data and run `python -m scripts.load_database`; check `FINANCE_DB_PATH` if set. |
 | Dashboard has no records | Confirm `data/raw/transactions.csv` and `monthly_budgets.csv` exist, then validate and load them. |
 | Validation stops the load | Read `reports/validation/data_quality_summary.md`; correct invalid columns, dates, keys, or amounts before loading. |

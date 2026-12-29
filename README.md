@@ -4,13 +4,13 @@ This project demonstrates how a finance team can compare monthly spending with b
 
 ## Quick start
 
-Use Python 3.11 or newer from the repository root:
+Use Python 3.12 from the repository root. `requirements-lock.txt` records the complete package set tested on Windows with Python 3.12; `requirements.txt` lists only the project's direct dependencies. NumPy 2.5.5 requires Python 3.12 or newer.
 
 ```sh
 python -m venv .venv
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 # macOS/Linux: source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-lock.txt
 python -m scripts.generate_synthetic_data
 python -m scripts.validate_datasets
 python -m scripts.load_database
@@ -24,7 +24,7 @@ The generated CSVs, database, workbooks, and figures are local artifacts exclude
 
 ## Generate synthetic data
 
-From the repository root, install the dependencies and run the generator:
+From the repository root, install the dependencies and run the generator. Use `requirements.txt` if you want pip to resolve current compatible indirect dependencies rather than the tested lock file:
 
 ```sh
 python -m pip install -r requirements.txt
@@ -74,7 +74,8 @@ All inputs and outputs use synthetic data. See [project requirements](docs/requi
 | --- | --- |
 | Python, pandas, NumPy | Generate data, validate inputs, and calculate metrics |
 | SQLite and SQL | Store validated records and query analytical summaries |
-| Streamlit and Plotly | Build the dashboard and interactive charts |
+| Streamlit | Build the dashboard and interactive charts |
+| Matplotlib | Create saved report figures |
 | openpyxl | Create formatted Excel reports |
 | pytest | Verify metric calculations, pipeline behavior, and reporting |
 

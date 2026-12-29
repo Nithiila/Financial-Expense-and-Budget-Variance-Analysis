@@ -1,14 +1,13 @@
 # Data generation, preparation, and analysis
-numpy
-pandas
+numpy==2.5.5
+pandas==3.1.2
 
 # Dashboard and charts
-streamlit
-plotly
-matplotlib
+streamlit==1.68.0
+matplotlib==3.11.2
 
 # Excel exports
-openpyxl
+openpyxl==3.1.5
 
 # Development and verification
-pytest
+pytest==9.2.0

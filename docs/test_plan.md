@@ -1,6 +1,6 @@
 # Test plan
 
-Run `python -m pytest -q` from the repository root after installing `requirements.txt` (which includes pytest).
+Run `python -m pytest -q` from the repository root after installing `requirements-lock.txt` with Python 3.12 (the lock file includes pytest).
 
 | Area | Representative cases | Location |
 | --- | --- | --- |
