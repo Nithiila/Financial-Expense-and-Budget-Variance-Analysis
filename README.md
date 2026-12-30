@@ -1,96 +1,77 @@
 # Financial Expense and Budget Variance Analysis
 
-This project demonstrates how a finance team can compare monthly spending with budgets, identify the departments and expense categories driving variances, and review the transactions behind those differences. It includes reproducible synthetic data, validation, SQLite loading, analytics, a Streamlit dashboard, charts, and Excel exports. No real financial records are used.
+How much did each team spend, where did it go, and how does it compare with the budget? This project answers those questions with a reproducible finance workflow. It creates fictional expense data, checks it, loads it into SQLite, and turns it into a dashboard, an Excel report, and charts.
 
-## Quick start
+Everything in the dataset is synthetic. Amounts are shown in an unspecified reporting currency; this is a demonstration, not a financial statement.
 
-Use Python 3.12 from the repository root. `requirements-lock.txt` records the complete package set tested on Windows with Python 3.12; `requirements.txt` lists only the project's direct dependencies. NumPy 2.5.5 requires Python 3.12 or newer.
+## Get it running
+
+Use Python 3.12 and run these commands from the repository root:
 
 ```sh
 python -m venv .venv
 # Windows PowerShell: .venv\Scripts\Activate.ps1
 # macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements-lock.txt
+python -m scripts.run_full_pipeline
+python -m streamlit run app/streamlit_app.py
+```
+
+The pipeline generates the CSV files, validates them, loads SQLite, and creates a June 2026 Excel workbook and five charts. The last command opens the dashboard. Run `python -m scripts.run_full_pipeline --help` if you want a different report month or output paths.
+
+`requirements-lock.txt` contains the full package set tested with Python 3.12 on Windows. `requirements.txt` lists the direct dependencies if you prefer to let pip resolve their indirect dependencies. Generated data, the database, figures, and Excel files are local outputs ignored by Git, so a fresh checkout needs to run the pipeline before opening the dashboard.
+
+## What you can explore
+
+- **Overview:** Total spending, budget, variance, utilization, and a quick view of monthly and department spending.
+- **Monthly trends:** Spending over time, including months with no transactions.
+- **Department and category analysis:** Spending ranks and budget comparisons that show where the largest differences are.
+- **Vendor analysis:** Expense totals and transaction counts by vendor.
+- **Budget analysis:** Department and category comparison tables.
+- **Transactions:** Search and filter records, see why a transaction was flagged for review, and download the visible rows as CSV or Excel. You can also download a full-month Excel report.
+
+The shared sidebar filters set the month range, departments, and categories for every view. Review flags are prompts to inspect a record; they do not imply fraud. The [dashboard user guide](docs/user_guide.md) explains the pages, filters, and exports in more detail.
+
+## Run each step separately
+
+The one-command pipeline is convenient for a first run. You can also run its stages individually:
+
+```sh
 python -m scripts.generate_synthetic_data
 python -m scripts.validate_datasets
 python -m scripts.load_database
 python -m scripts.generate_monthly_report 2026-06-01
-python -m streamlit run app/streamlit_app.py
+python -m scripts.generate_report_figures
 ```
 
-For the full generation-to-report workflow in one command, run `python -m scripts.run_full_pipeline`. It generates data, validates it, loads SQLite, and creates the June 2026 workbook and five charts. Use `--help` for the report month and path options; launch Streamlit separately afterward.
+The default generator uses seed 42 and creates 2,400 transactions across 12 months starting in January 2026, plus monthly department-category budgets. It adds a small number of unusually large expenses so the review workflow has something to find. Rerunning it with the same options recreates the same CSV data in `data/raw/`. Run the generator with `--help` to change the seed, date range, volume, unusual amount rate, or output folder.
 
-The generated CSVs, database, workbooks, and figures are local artifacts excluded from version control. Run the commands from the repository root so module imports and default paths resolve correctly. See the [workflow](docs/pipeline_workflow.md) for individual steps and [troubleshooting](docs/troubleshooting.md) for common startup issues.
+Validation writes [data_quality_summary.md](reports/validation/data_quality_summary.md). Errors stop the load; warnings call out records worth reviewing. The loader creates the SQLite schema when needed, imports the valid rows, and checks row counts. You can also initialize the database directly with `python -m scripts.initialize_database`. Set `FINANCE_DB_PATH` or use `--db-path` on the relevant scripts to choose another database location.
 
-## Generate synthetic data
+The monthly workbook is saved under `reports/exports/excel/`. It has an overview, department and category budget comparisons, a monthly trend, and review candidates. The five static charts are saved under `reports/figures/`. See the [pipeline guide](docs/pipeline_workflow.md) for the full command list and [troubleshooting](docs/troubleshooting.md) if a step fails.
 
-From the repository root, install the dependencies and run the generator. Use `requirements.txt` if you want pip to resolve current compatible indirect dependencies rather than the tested lock file:
+## Check the results
 
-```sh
-python -m pip install -r requirements.txt
-python -m scripts.generate_synthetic_data
-```
+Run `python -m pytest -q` to test the validation rules, expense KPIs, variance and trend calculations, loading, dashboard services, and exports. The [test results](docs/test_results.md) and [reconciliation report](reports/validation/reconciliation_results.md) record the default synthetic run, including comparisons between CSV, SQLite, dashboard metrics, and Excel.
 
-The generator writes `transactions.csv` and `monthly_budgets.csv` to `data/raw/` and replaces those files on rerun. By default, seed 42 generates 2,400 transactions across 12 months starting January 2026, with 1% of amounts amplified for review. Use `--help` to see options for seed, date range, volume, unusual amount rate, and output directory.
+## How it is built
 
-## Validate synthetic data
-
-Run `python -m scripts.validate_datasets` to write the [data quality summary](reports/validation/data_quality_summary.md). Use `--input-dir` for incoming CSVs and `--report` to choose a report path. The command exits with status 1 for errors. Warnings flag unusually high values for review and allow otherwise valid records through.
-
-## Initialize SQLite
-
-Run `python -m scripts.initialize_database` to create the schema at `data/database/finance_analysis.db`. Set `FINANCE_DB_PATH` or pass `--db-path` for a different location. Initialization creates the tables and indexes. See the [data model](docs/data_model.md#sqlite-implementation) for table grain, keys, and loading order.
-
-Run `python -m scripts.load_database` to validate and load both synthetic CSVs, then reconcile the SQLite row counts. See the [SQL guide](docs/sql_documentation.md) for the analysis queries and how reruns work.
-
-Run `python -m pytest -q` to verify the calculations, validation, loading, dashboard service, and report outputs. See the [test plan](docs/test_plan.md) and [reconciliation results](reports/validation/reconciliation_results.md).
-
-## Generate an Excel report
-
-Run `python -m scripts.generate_monthly_report 2026-06-01` after loading the database. The workbook is saved to `reports/exports/excel/` and contains an overview, department and category budget comparisons, monthly trends through the chosen month, and transactions flagged for manual review. Pass `--db-path` or `--output` to override the default paths.
-
-Run `python -m scripts.generate_report_figures` to save five Matplotlib charts under `reports/figures/`. Use `--db-path` for another initialized database and `--output-dir` for another figure directory.
-
-## Launch the dashboard
-
-After generating and loading synthetic records, run `streamlit run app/streamlit_app.py`. Use the sidebar to choose a view, month range, departments, and categories. The app reads the database path from `FINANCE_DB_PATH` or the project default.
-
-The Transactions view adds date, vendor, review status, search, and sort controls. Its CSV and Excel downloads contain the visible filtered rows, including review reasons. It also offers the existing full-month Excel report for a selected month.
-
-See the [dashboard user guide](docs/user_guide.md) for pages, filter behavior, exports, and how to interpret empty or unbudgeted results.
-
-## Scope
-
-- Generate and validate synthetic transactions, monthly budgets, departments, expense categories, and vendors.
-- Load validated records into SQLite and calculate monthly spending, budget utilization, and variance by department and category.
-- Explore spending trends, vendor totals, and flagged transactions in a Streamlit dashboard.
-- Export reconciled summaries and transaction details to Excel and CSV.
-
-All inputs and outputs use synthetic data. See [project requirements](docs/requirements.md) for the data boundary, calculation rules, and acceptance criteria.
-
-## Technology stack
-
-| Technology | Use |
+| Tool | Role |
 | --- | --- |
-| Python, pandas, NumPy | Generate data, validate inputs, and calculate metrics |
-| SQLite and SQL | Store validated records and query analytical summaries |
-| Streamlit | Build the dashboard and interactive charts |
-| Matplotlib | Create saved report figures |
-| openpyxl | Create formatted Excel reports |
-| pytest | Verify metric calculations, pipeline behavior, and reporting |
+| Python, pandas, NumPy | Generate data and prepare it for analysis |
+| SQLite and SQL | Store validated records and query spending |
+| Streamlit | Present the interactive dashboard |
+| Matplotlib | Save report charts |
+| openpyxl | Build formatted Excel reports |
+| pytest | Check calculations and workflows |
 
-## Project references
+For the details behind the numbers, see the [architecture](docs/architecture.md), [data model](docs/data_model.md), [metric definitions](docs/metric_definitions.md), and [assumptions](docs/limitations_and_assumptions.md). The [project requirements](docs/requirements.md) explain the synthetic-data boundary.
 
-- [Architecture and data flow](docs/architecture.md)
-- [Database schema and table grain](docs/data_model.md)
-- [Metric definitions and zero-budget rules](docs/metric_definitions.md)
-- [Assumptions and limitations](docs/limitations_and_assumptions.md)
+## Four-week build roadmap
 
-## Four-week roadmap
-
-| Week | Deliverable |
+| Week | Focus |
 | --- | --- |
-| 1 | Define schemas and validation rules. Generate repeatable synthetic datasets and create the SQLite schema. |
-| 2 | Load validated data and build monthly, department, category, and vendor analyses. Reconcile spending and budgets to source totals. |
-| 3 | Build the dashboard with filters, trend and variance charts, vendor summaries, and transaction review. |
-| 4 | Produce Excel and CSV exports, verify dashboard and report totals against the database, and document how to run the workflow. |
+| 1 | Define the data model and validation rules; generate repeatable data and create the SQLite schema. |
+| 2 | Load the data, calculate spending and budget metrics, and reconcile totals. |
+| 3 | Build the dashboard, shared filters, charts, and transaction review. |
+| 4 | Add Excel and CSV exports, test the full workflow, and document how to run it. |
